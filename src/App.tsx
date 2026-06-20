@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Dropzone } from "./components/Dropzone"
+import { applyCurrentColor } from "./lib/colors"
 import { parseSvg } from "./lib/parser"
 import { sanitize } from "./lib/sanitize"
 import type { ParseResult, RawSvgFile } from "./lib/types"
@@ -17,8 +18,10 @@ function App() {
 			if (!result.ok) return result
 			const before = result.icon.svg.outerHTML.length
 			sanitize(result.icon.svg)
+			const mode = applyCurrentColor(result.icon.svg)
+			console.log(result.icon.originalName, "->", mode)
+			console.log(result.icon.svg.outerHTML)
 			const after = result.icon.svg.outerHTML.length
-			console.log(result.icon.svg)
 			return {
 				ok: true,
 				id: result.icon.id,
