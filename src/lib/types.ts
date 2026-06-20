@@ -9,11 +9,11 @@ export type ParseResult =
 	| { ok: true; icon: ParsedIcon }
 	| { ok: false; name: string; error: string }
 
-/** A successfully parsed icon, before sanitization. */
+/** A successfully parsed icon. Carries the live <svg> element through the pipeline. */
 export type ParsedIcon = {
 	id: string
 	originalName: string
 	viewBox: string
-	inner: string
+	svg: SVGSVGElement
 	originalSize: number
 }

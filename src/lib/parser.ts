@@ -24,10 +24,7 @@ export function parseSvg(file: RawSvgFile): ParseResult {
 		return { ok: false, name: file.name, error: "No <svg> root element found" }
 	}
 
-	const viewBox = resolveViewBox(svg)
-	const inner = serializeChildren(svg)
-
-	if (inner.trim().length === 0) {
+	if (svg.childNodes.length === 0) {
 		return { ok: false, name: file.name, error: "SVG has no drawable content" }
 	}
 
@@ -36,8 +33,8 @@ export function parseSvg(file: RawSvgFile): ParseResult {
 		icon: {
 			id: fileNameToId(file.name),
 			originalName: file.name,
-			viewBox,
-			inner,
+			viewBox: resolveViewBox(svg),
+			svg,
 			originalSize: file.content.length,
 		},
 	}
@@ -59,16 +56,5 @@ function resolveViewBox(svg: SVGSVGElement): string {
 			return `0 0 ${wNum} ${hNum}`
 		}
 	}
-
 	return DEFAULT_VIEWBOX
-}
-
-/** Serialize the inner children of the <svg> root back into a markup string. */
-function serializeChildren(svg: SVGSVGElement): string {
-	const serializer = new XMLSerializer()
-	let out = ""
-	for (const child of Array.from(svg.childNodes)) {
-		out += serializer.serializeToString(child)
-	}
-	return out
 }
