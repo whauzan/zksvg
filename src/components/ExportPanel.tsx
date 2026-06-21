@@ -32,15 +32,18 @@ export function ExportPanel({ sprite, icons }: ExportPanelProps) {
 	}
 
 	// Usage example built from the user's actual first icon id, so it's paste-ready.
-	const exampleId = icons[0]?.id ?? "icon-name"
+	const exampleId = icons.find((i) => !i.hasPaintServerRef)?.id ?? icons[0]?.id ?? "icon-name"
+
 	const usageSnippet = [
-		"<!-- 1. Inject the sprite once, near the top of <body> -->",
-		"<!-- (paste sprite.svg contents, or fetch and inline it) -->",
-		"",
-		"<!-- 2. Reference any icon by id -->",
+		"<!-- Option A: inline the sprite once (best for CSS theming) -->",
+		"<!-- Paste sprite.svg contents near the top of <body>, then: -->",
 		`<svg class="icon"><use href="#${exampleId}" /></svg>`,
 		"",
-		"<!-- 3. Themeable icons follow CSS color -->",
+		"<!-- Option B: reference a static sprite file by URL -->",
+		"<!-- Put sprite.svg in your public folder, then: -->",
+		`<svg class="icon"><use href="/sprite.svg#${exampleId}" /></svg>`,
+		"",
+		"<!-- Themeable icons follow CSS color via currentColor -->",
 		`<svg class="icon" style="color: #6d28d9"><use href="#${exampleId}" /></svg>`,
 	].join("\n")
 

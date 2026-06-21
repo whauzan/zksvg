@@ -12,7 +12,7 @@ import type { RawSvgFile } from "./lib/types"
 type FailedIcon = { name: string; error: string }
 type Theme = "light" | "dark"
 
-const SAMPLE_FILES = ["fire.svg", "usdc.svg", "gradient.svg", "security-test.svg"]
+const SAMPLE_FILES = ["fire.svg", "usdc.svg", "security-test.svg"]
 
 function App() {
 	const [icons, setIcons] = useState<ProcessedIcon[]>([])
@@ -107,17 +107,24 @@ function App() {
 
 			{icons.length > 0 && (
 				<section className="mt-8">
-					<div className="mb-4 flex items-center justify-between">
-						<span className="font-mono text-slate-500 text-sm">
-							{icons.length} icon{icons.length === 1 ? "" : "s"}
-						</span>
-						<button
-							type="button"
-							onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-							className="rounded-md border border-slate-200 px-3 py-1.5 font-mono text-slate-600 text-xs hover:bg-slate-50"
-						>
-							theme: {theme}
-						</button>
+					<div className="mb-4">
+						<div className="flex items-center justify-between">
+							<span className="font-mono text-slate-500 text-sm">
+								{icons.length} icon{icons.length === 1 ? "" : "s"}
+							</span>
+							<button
+								type="button"
+								onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+								className="rounded-md border border-slate-200 px-3 py-1.5 font-mono text-slate-600 text-xs hover:bg-slate-50"
+							>
+								theme: {theme}
+							</button>
+						</div>
+						<p className="mt-1 text-slate-400 text-xs">
+							Each icon below is rendered live from your generated sprite via{" "}
+							<code className="font-mono text-slate-500">&lt;use href="#id"&gt;</code> — toggle the
+							theme to watch themeable icons follow CSS color.
+						</p>
 					</div>
 
 					{/* The color set here cascades into every themeable icon via currentColor. */}
