@@ -31,6 +31,25 @@ export function stripEditorBloat(svg: SVGSVGElement): SVGSVGElement {
 }
 
 /**
+ * Replace <a> elements that have no href/xlink:href with their children,
+ * preserving the graphic content but dropping the now-purposeless link wrapper.
+ */
+function unwrapHreflessAnchors(svg: SVGSVGElement): void {
+	for (const anchor of Array.from(svg.querySelectorAll("a"))) {
+		const hasHref = anchor.hasAttribute("href") || anchor.hasAttribute("xlink:href")
+		if (hasHref) continue
+
+		// Move children out in place, then remove the empty anchor.
+		const parent = anchor.parentNode
+		if (!parent) continue
+		while (anchor.firstChild) {
+			parent.insertBefore(anchor.firstChild, anchor)
+		}
+		anchor.remove()
+	}
+}
+
+/**
  * Security pass — the "cleanroom". Remove script execution and external/script
  * navigation vectors so an untrusted SVG can't carry active content.
  */
@@ -47,18 +66,18 @@ export function stripUnsafe(svg: SVGSVGElement): SVGSVGElement {
 			const name = attr.name.toLowerCase()
 			const value = attr.value.trim().toLowerCase()
 
-			// Inline event handlers: onload, onclick, onmouseover, etc.
 			if (name.startsWith("on")) {
 				el.removeAttribute(attr.name)
 				continue
 			}
-
-			// javascript: in href / xlink:href.
 			if ((name === "href" || name === "xlink:href") && value.startsWith("javascript:")) {
 				el.removeAttribute(attr.name)
 			}
 		}
 	}
+
+	// Unwrap <a> elements that no longer have a href
+	unwrapHreflessAnchors(svg)
 
 	return svg
 }
