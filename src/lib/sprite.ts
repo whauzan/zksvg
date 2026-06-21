@@ -8,6 +8,7 @@ export type ProcessedIcon = {
 	colorMode: "themeable" | "preserved"
 	originalSize: number
 	cleanedSize: number
+	hasPaintServerRef: boolean
 }
 
 /**
@@ -34,13 +35,15 @@ export function toProcessedIcon(
 	icon: ParsedIcon,
 	colorMode: "themeable" | "preserved",
 ): ProcessedIcon {
+	const symbol = toSymbol(icon)
 	return {
 		id: icon.id,
 		originalName: icon.originalName,
 		viewBox: icon.viewBox,
 		colorMode,
 		originalSize: icon.originalSize,
-		cleanedSize: toSymbol(icon).length,
+		cleanedSize: symbol.length,
+		hasPaintServerRef: /url\(#/.test(symbol),
 	}
 }
 
