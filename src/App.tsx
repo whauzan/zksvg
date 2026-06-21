@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Dropzone } from "./components/Dropzone"
+import { ExportPanel } from "./components/ExportPanel"
 import { IconCard } from "./components/IconCard"
 import { cn } from "./lib/cn"
 import { applyCurrentColor } from "./lib/colors"
@@ -96,6 +97,8 @@ function App() {
 					</div>
 				</section>
 			)}
+
+			{icons.length > 0 && <ExportPanel sprite={sprite} icons={icons} />}
 		</main>
 	)
 }
