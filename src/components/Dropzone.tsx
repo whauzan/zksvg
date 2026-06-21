@@ -3,23 +3,24 @@ import { cn } from "../lib/cn"
 import type { RawSvgFile } from "../lib/types"
 
 type DropzoneProps = {
-	onFilesRead: (files: RawSvgFile[]) => void
+	onFilesRead: (files: RawSvgFile[], skippedCount: number) => void
 }
 
 function isSvgFile(file: File): boolean {
 	return file.name.toLowerCase().endsWith(".svg") || file.type === "image/svg+xml"
 }
 
-async function readFiles(fileList: FileList): Promise<RawSvgFile[]> {
-	const svgFiles = Array.from(fileList).filter(isSvgFile)
-	// CURRENT: silently ignore non-SVG files.
-	// TODO: surface a "skipped N non-SVG files" message to the user.
-	return Promise.all(
+async function readFiles(fileList: FileList): Promise<{ files: RawSvgFile[]; skipped: number }> {
+	const all = Array.from(fileList)
+	const svgFiles = all.filter(isSvgFile)
+	const skipped = all.length - svgFiles.length
+	const files = await Promise.all(
 		svgFiles.map(async (file) => ({
 			name: file.name,
 			content: await file.text(),
 		})),
 	)
+	return { files, skipped }
 }
 
 export function Dropzone({ onFilesRead }: DropzoneProps) {
@@ -29,8 +30,8 @@ export function Dropzone({ onFilesRead }: DropzoneProps) {
 	const handleFiles = useCallback(
 		async (fileList: FileList | null) => {
 			if (!fileList || fileList.length === 0) return
-			const files = await readFiles(fileList)
-			if (files.length > 0) onFilesRead(files)
+			const { files, skipped } = await readFiles(fileList)
+			onFilesRead(files, skipped)
 		},
 		[onFilesRead],
 	)

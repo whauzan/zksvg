@@ -19,6 +19,7 @@ function App() {
 	const [failures, setFailures] = useState<FailedIcon[]>([])
 	const [sprite, setSprite] = useState("")
 	const [theme, setTheme] = useState<Theme>("light")
+	const [skipped, setSkipped] = useState(0)
 
 	const loadSamples = async () => {
 		const files: RawSvgFile[] = await Promise.all(
@@ -31,7 +32,8 @@ function App() {
 		handleFilesRead(files)
 	}
 
-	const handleFilesRead = (files: RawSvgFile[]) => {
+	const handleFilesRead = (files: RawSvgFile[], skippedCount = 0) => {
+		setSkipped(skippedCount)
 		const processed: ProcessedIcon[] = []
 		const failed: FailedIcon[] = []
 		const cleaned = []
@@ -69,6 +71,12 @@ function App() {
 						Load sample icons
 					</button>
 				</div>
+			)}
+
+			{skipped > 0 && (
+				<p className="mt-3 font-mono text-amber-600 text-sm">
+					Skipped {skipped} non-SVG file{skipped === 1 ? "" : "s"}.
+				</p>
 			)}
 
 			{sprite && (
