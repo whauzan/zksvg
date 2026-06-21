@@ -12,11 +12,24 @@ import type { RawSvgFile } from "./lib/types"
 type FailedIcon = { name: string; error: string }
 type Theme = "light" | "dark"
 
+const SAMPLE_FILES = ["fire.svg", "usdc.svg", "gradient.svg", "security-test.svg"]
+
 function App() {
 	const [icons, setIcons] = useState<ProcessedIcon[]>([])
 	const [failures, setFailures] = useState<FailedIcon[]>([])
 	const [sprite, setSprite] = useState("")
 	const [theme, setTheme] = useState<Theme>("light")
+
+	const loadSamples = async () => {
+		const files: RawSvgFile[] = await Promise.all(
+			SAMPLE_FILES.map(async (name) => {
+				const res = await fetch(`/samples/${name}`)
+				const content = await res.text()
+				return { name, content }
+			}),
+		)
+		handleFilesRead(files)
+	}
 
 	const handleFilesRead = (files: RawSvgFile[]) => {
 		const processed: ProcessedIcon[] = []
@@ -42,6 +55,21 @@ function App() {
 		<main className="mx-auto max-w-5xl p-8">
 			<h1 className="mb-6 font-semibold text-2xl text-slate-900">zkSVG</h1>
 			<Dropzone onFilesRead={handleFilesRead} />
+
+			{icons.length === 0 && failures.length === 0 && (
+				<div className="mt-8 flex flex-col items-center gap-3 rounded-lg border border-slate-200 border-dashed py-12 text-center">
+					<p className="text-slate-500 text-sm">
+						No icons yet. Drop some SVGs above, or try a few samples.
+					</p>
+					<button
+						type="button"
+						onClick={loadSamples}
+						className="rounded-md bg-violet-600 px-4 py-2 font-medium text-sm text-white hover:bg-violet-700"
+					>
+						Load sample icons
+					</button>
+				</div>
+			)}
 
 			{sprite && (
 				<div

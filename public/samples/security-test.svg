@@ -1,0 +1,10 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" onload="alert(1)">
+  <script>alert('xss')</script>
+  <path d="M12 2L2 7v10l10 5 10-5V7L12 2z" stroke="#9191A4" stroke-width="2" stroke-linejoin="round"/>
+  <a href="javascript:alert(document.cookie)">
+    <circle cx="12" cy="12" r="3" fill="#9191A4" onclick="steal()"/>
+  </a>
+  <foreignObject width="24" height="24">
+    <div xmlns="http://www.w3.org/1999/xhtml">injected html</div>
+  </foreignObject>
+</svg>
